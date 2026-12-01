@@ -48,6 +48,8 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
   const normalizedDist = Math.hypot(dxCenter / 36, dyCenter / 40);
   const beamOnSubject = clamp(1 - normalizedDist * 0.78, 0, 1);
   const litAmount = lightsOn ? 1 : beamOnSubject;
+  const topDist = Math.hypot((torch.x - 28) / 38, (torch.y - 26) / 36);
+  const topGlow = lightsOn ? 1 : clamp(1 - topDist * 0.72, 0.35, 1);
   const isMobilePop = lightsOn || (mobileLit !== null ? mobileLit : beamOnSubject > 0.45);
 
   // Multi-plane 3D depth separation: Acid-Yellow wall counter-shifts while full-height portrait pops forward
@@ -76,7 +78,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
       onTouchMove={(e) => {
         if (e.touches[0]) handlePointerMove(e.touches[0]);
       }}
-      className={`relative min-h-[100dvh] md:min-h-screen pt-14 overflow-hidden flex flex-col justify-between transition-colors duration-500 ${
+      className={`relative min-h-[100dvh] pt-14 overflow-hidden flex flex-col justify-between transition-colors duration-500 ${
         lightsOn
           ? 'bg-[#17171B] text-[#F2EFE9]'
           : 'bg-[#0B0B0D] text-[#F2EFE9] dark-blueprint-grid'
@@ -203,18 +205,9 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
         />
       </div>
 
-      {/* DESKTOP Layer 1: Moody Low-Key Shadow Layer (>= 768px, synchronized 3D fade as lit subject pops forward) */}
+      {/* DESKTOP Layer 1: Moody Low-Key Shadow Layer (>= 768px, right portrait silhouette) */}
       {!lightsOn && (
         <div className="hidden md:block absolute inset-0 top-24 pointer-events-none overflow-hidden">
-          <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 relative z-20 h-full">
-            <div className="pt-8 sm:pt-12 lg:pt-14">
-              <div className="font-display text-[22vw] sm:text-[14.5vw] lg:text-[14rem] xl:text-[15.5rem] leading-[0.82] tracking-tight uppercase text-stroke-dim select-none">
-                {identity.lastName}
-              </div>
-            </div>
-          </div>
-
-          {/* Synchronized Full Top-to-Bottom Portrait on Right */}
           <div
             className="hidden md:flex absolute right-0 top-0 bottom-0 items-end justify-end overflow-visible"
             style={{ perspective: '1200px' }}
@@ -248,7 +241,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
         </div>
       )}
 
-      {/* DESKTOP Layer 2: Torch-Revealed OR Bulb-Flooded Full-Color 3D Layer (>= 768px) */}
+      {/* DESKTOP Layer 2: Torch-Revealed OR Bulb-Flooded Full-Color 3D Portrait Layer (>= 768px) */}
       <motion.div
         initial={false}
         animate={
@@ -275,76 +268,6 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
             }}
           />
         )}
-
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 relative z-20 h-full">
-          {/* Upper Outlined Surname + Coral Square + Micro Tag */}
-          <div className="relative pt-8 sm:pt-12 lg:pt-14">
-            <div className="relative inline-block">
-              <div
-                className={`font-display text-[22vw] sm:text-[14.5vw] lg:text-[14rem] xl:text-[15.5rem] leading-[0.82] tracking-tight uppercase select-none ${
-                  lightsOn ? 'text-stroke-white opacity-85' : 'text-stroke-white'
-                }`}
-              >
-                {identity.lastName}
-              </div>
-
-              {/* Coral Red Square Accent & Micro Figure Caption */}
-              <div className="hidden sm:flex items-center gap-2.5 absolute -top-7 left-[56%]">
-                <span className="w-4 h-4 bg-[#E84A3C] inline-block shadow-md" />
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F2EFE9]/80 whitespace-nowrap">
-                  FIG. 01 — THE SUBJECT
-                </span>
-              </div>
-            </div>
-
-            {/* Yellow Arrow Annotation + Red Circled Stat */}
-            <div className="hidden sm:flex items-center gap-3 lg:gap-5 mt-2 lg:mt-3 ml-1 md:ml-2 lg:ml-14">
-              <div className="inline-flex items-center gap-2">
-                <span className="bg-[#E8DC1E] text-[#0B0B0D] font-mono text-xs font-bold uppercase tracking-wider px-3 py-1 shadow-lg">
-                  {identity.annotations.primarySkillLabel}
-                </span>
-                <svg
-                  width="58"
-                  height="30"
-                  viewBox="0 0 68 38"
-                  fill="none"
-                  className="text-[#E8DC1E]"
-                >
-                  <path
-                    d="M2 28C22 10 44 8 63 14M63 14L53 6M63 14L55 23"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              <div className="relative px-6 py-2">
-                <svg
-                  viewBox="0 0 220 72"
-                  fill="none"
-                  className="w-full h-full absolute inset-0 text-[#E84A3C]"
-                  preserveAspectRatio="none"
-                >
-                  <ellipse
-                    cx="110"
-                    cy="36"
-                    rx="102"
-                    ry="28"
-                    transform="rotate(-2.5 110 36)"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeDasharray="6 3"
-                  />
-                </svg>
-                <span className="relative font-serif italic text-xl sm:text-2xl text-[#F2EFE9] tracking-wide whitespace-nowrap">
-                  {identity.annotations.circledStat}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {/* Full Top-to-Bottom Right-Side Portrait with Smooth 3D Depth Popup */}
         <div
@@ -395,14 +318,88 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
         </div>
       </motion.div>
 
-      {/* Layer 3: Foreground Hero Typography + Mobile Above-The-Fold CTAs */}
-      <div className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-8 -mt-3 md:mt-auto pt-0 md:pt-36 pb-3.5 md:pb-10">
-        <div className="max-w-2xl">
+      {/* Layer 3: Single Flex Column Flow (prevents KUMAR / badges / PRATYUSH overlap at any height!) */}
+      <div className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-8 flex-none md:flex-1 flex flex-col justify-end md:justify-between md:gap-3 lg:gap-4 -mt-3 md:mt-0 pt-0 md:pt-3 lg:pt-4 pb-3.5 md:pb-5 lg:pb-7">
+        {/* Desktop Upper Surname + Annotations (normal flow child 1 above PRATYUSH) */}
+        <div
+          className="hidden md:block max-w-[54%] lg:max-w-[56%] transition-opacity duration-300"
+          style={{ opacity: topGlow }}
+        >
+          <div className="relative inline-block">
+            {/* Normal-flow FIG. 01 caption aligned cleanly over surname */}
+            <div className="flex items-center gap-2.5 ml-[56%] mb-1">
+              <span className="w-3.5 h-3.5 lg:w-4 lg:h-4 bg-[#E84A3C] inline-block shadow-md shrink-0" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F2EFE9]/80 whitespace-nowrap">
+                FIG. 01 — THE SUBJECT
+              </span>
+            </div>
+
+            <div
+              className={`font-display text-[clamp(4.2rem,min(11vw,17dvh),13.5rem)] leading-[0.82] tracking-tight uppercase select-none transition-all duration-300 ${
+                lightsOn || topGlow > 0.65
+                  ? 'text-stroke-white opacity-90'
+                  : 'text-stroke-dim'
+              }`}
+            >
+              {identity.lastName}
+            </div>
+          </div>
+
+          {/* Yellow Arrow Annotation + Red Circled Stat */}
+          <div className="flex items-center gap-3 lg:gap-5 mt-2 lg:mt-3 ml-1 lg:ml-10">
+            <div className="inline-flex items-center gap-2 shrink-0">
+              <span className="bg-[#E8DC1E] text-[#0B0B0D] font-mono text-[11px] lg:text-xs font-bold uppercase tracking-wider px-2.5 lg:px-3 py-1 shadow-lg whitespace-nowrap">
+                {identity.annotations.primarySkillLabel}
+              </span>
+              <svg
+                width="52"
+                height="28"
+                viewBox="0 0 68 38"
+                fill="none"
+                className="text-[#E8DC1E]"
+              >
+                <path
+                  d="M2 28C22 10 44 8 63 14M63 14L53 6M63 14L55 23"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div className="relative px-5 lg:px-6 py-1.5 lg:py-2 shrink-0">
+              <svg
+                viewBox="0 0 220 72"
+                fill="none"
+                className="w-full h-full absolute inset-0 text-[#E84A3C]"
+                preserveAspectRatio="none"
+              >
+                <ellipse
+                  cx="110"
+                  cy="36"
+                  rx="102"
+                  ry="28"
+                  transform="rotate(-2.5 110 36)"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeDasharray="6 3"
+                />
+              </svg>
+              <span className="relative font-serif italic text-lg lg:text-2xl text-[#F2EFE9] tracking-wide whitespace-nowrap">
+                {identity.annotations.circledStat}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Lower Primary Title, Tagline & CTAs (normal flow child 2) */}
+        <div className="max-w-xl lg:max-w-2xl">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 mb-1.5 md:mb-3"
+            className="inline-flex items-center gap-2 mb-1.5 md:mb-2"
           >
             <span
               className={`w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#E8DC1E] shrink-0 ${
@@ -434,7 +431,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.14 }}
-            className="font-display text-[15.5vw] md:text-[8.5rem] lg:text-[9.8rem] leading-[0.84] tracking-tight uppercase text-[#F2EFE9] drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
+            className="font-display text-[15.5vw] md:text-[clamp(3.8rem,min(8.2vw,13.5dvh),9.5rem)] leading-[0.84] tracking-tight uppercase text-[#F2EFE9] drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
           >
             {identity.firstName}
           </motion.h1>
@@ -443,7 +440,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.22 }}
-            className="mt-2 md:mt-4 text-[13.5px] sm:text-base md:text-xl text-[#F2EFE9]/90 font-sans max-w-sm lg:max-w-md xl:max-w-lg leading-snug md:leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
+            className="mt-2 md:mt-3 text-[13.5px] sm:text-base md:text-lg lg:text-xl text-[#F2EFE9]/90 font-sans max-w-sm md:max-w-[330px] lg:max-w-md xl:max-w-lg leading-snug md:leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
           >
             {identity.tagline}
           </motion.p>
@@ -452,7 +449,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.3 }}
-            className="mt-3 md:mt-6 flex flex-wrap items-center gap-2 md:gap-3"
+            className="mt-3 md:mt-5 flex flex-wrap items-center gap-2 md:gap-3"
           >
             <a
               href="#subject"
