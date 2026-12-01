@@ -10,6 +10,7 @@ const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights }) {
   const heroRef = useRef(null);
   const [torch, setTorch] = useState({ x: 74, y: 54, active: false });
+  const [mobileLit, setMobileLit] = useState(null);
   const { identity } = PORTFOLIO_DATA;
 
   // Smooth idle sweep gliding between shadowed left and portrait right until pointer moves
@@ -47,6 +48,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
   const normalizedDist = Math.hypot(dxCenter / 36, dyCenter / 40);
   const beamOnSubject = clamp(1 - normalizedDist * 0.78, 0, 1);
   const litAmount = lightsOn ? 1 : beamOnSubject;
+  const isMobilePop = lightsOn || (mobileLit !== null ? mobileLit : beamOnSubject > 0.45);
 
   // Multi-plane 3D depth separation: Acid-Yellow wall counter-shifts while full-height portrait pops forward
   const bgParallaxX = lightsOn ? -6 : clamp(dxCenter * -0.22, -10, 10);
@@ -74,7 +76,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
       onTouchMove={(e) => {
         if (e.touches[0]) handlePointerMove(e.touches[0]);
       }}
-      className={`relative min-h-screen pt-14 overflow-hidden flex flex-col justify-between transition-colors duration-500 ${
+      className={`relative min-h-[100dvh] md:min-h-screen pt-14 overflow-hidden flex flex-col justify-between transition-colors duration-500 ${
         lightsOn
           ? 'bg-[#17171B] text-[#F2EFE9]'
           : 'bg-[#0B0B0D] text-[#F2EFE9] dark-blueprint-grid'
@@ -95,25 +97,115 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
       />
 
       {/* Top Edition Bar + Hanging Creative Bulb Switch */}
-      <div className="relative z-30 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-5 flex items-start justify-between gap-3 border-b border-white/10 pb-3.5">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 pt-1">
-          <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-[#F2EFE9]/75">
+      <div className="relative z-30 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-2.5 md:pt-5 flex items-start justify-between gap-2 md:gap-3 border-b border-white/10 pb-2 md:pb-3.5">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-0.5 pt-0.5 md:pt-1 min-w-0">
+          <span className="font-mono text-[8.5px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.22em] uppercase text-[#F2EFE9]/75 whitespace-nowrap">
             {identity.editionTag}
           </span>
-          <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-[#F2EFE9]/50">
+          <span className="hidden sm:inline font-mono text-[11px] tracking-[0.22em] uppercase text-[#F2EFE9]/50">
             EST. {identity.year} — {identity.location.toUpperCase()}
+          </span>
+          <span className="sm:hidden font-mono text-[8.5px] tracking-[0.12em] uppercase text-[#F2EFE9]/45 whitespace-nowrap">
+            EST. {identity.year} · {identity.shortLocation.toUpperCase()}
           </span>
         </div>
 
         {/* Hanging Bulb Switch in Upper-Right */}
-        <div className="-mt-5">
+        <div className="-mt-3 md:-mt-5 scale-[0.82] md:scale-100 origin-top-right shrink-0">
           <LightBulbSwitch lightsOn={lightsOn} onToggle={onToggleLights} />
         </div>
       </div>
 
-      {/* Layer 1: Moody Low-Key Shadow Layer (synchronized 3D fade as lit subject pops forward) */}
+      {/* MOBILE HERO VISUAL STAGE (< 768px): Full above-the-fold right-side cutout + 3D lighting */}
+      <div
+        onClick={() =>
+          !lightsOn && setMobileLit((prev) => !(prev !== null ? prev : beamOnSubject > 0.45))
+        }
+        className="md:hidden relative flex-1 min-h-[220px] max-h-[340px] w-full overflow-hidden flex items-end justify-between px-4 pt-2 cursor-pointer"
+        style={{ perspective: '950px' }}
+      >
+        {/* Torch radial glow on mobile stage */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+          style={{
+            opacity: isMobilePop ? 1 : 0.35,
+            background:
+              'radial-gradient(circle 210px at 74% 48%, rgba(232, 220, 30, 0.24), transparent 72%)',
+          }}
+        />
+
+        {/* Mobile Left Column: Outlined KUMAR + Compact Badges (strictly left of portrait) */}
+        <div className="relative z-20 self-start pt-1 max-w-[54%]">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span className="w-2.5 h-2.5 bg-[#E84A3C] inline-block" />
+            <span className="font-mono text-[8.5px] uppercase tracking-[0.18em] text-[#F2EFE9]/70">
+              FIG. 01
+            </span>
+          </div>
+          <div
+            className={`font-display text-[17.5vw] leading-[0.82] tracking-tight uppercase select-none transition-colors duration-300 ${
+              isMobilePop ? 'text-stroke-white opacity-90' : 'text-stroke-dim'
+            }`}
+          >
+            {identity.lastName}
+          </div>
+
+          {/* Left Callout Pills clear of right-side portrait */}
+          <div className="mt-2.5 flex flex-col items-start gap-2">
+            <span className="bg-[#E8DC1E] text-[#0B0B0D] font-mono text-[9.5px] font-bold uppercase tracking-wider px-2.5 py-1 shadow-md">
+              {identity.annotations.primarySkillLabel}
+            </span>
+            <span className="border border-[#E84A3C] bg-[#0B0B0D]/60 text-[#F2EFE9] font-serif italic text-xs px-2.5 py-0.5 rounded-full">
+              {identity.annotations.circledStat}
+            </span>
+          </div>
+        </div>
+
+        {/* Mobile Right-Side Full-Height Subject + Acid-Yellow Panel + 3D Popout */}
+        <div className="absolute right-0 top-0 bottom-0 w-[62%] max-w-[270px] flex items-end justify-end pointer-events-none">
+          <div
+            className="absolute right-3 top-[12%] w-[68%] h-[54%] bg-[#E8DC1E] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              opacity: isMobilePop ? 0.96 : 0.3,
+              transform: isMobilePop
+                ? 'scale(1.03) translate3d(-4px, -3px, 0)'
+                : 'scale(0.92)',
+              boxShadow: isMobilePop ? '0 16px 38px rgba(232,220,30,0.28)' : 'none',
+            }}
+          />
+          <div
+            className="relative z-10 h-full flex items-end justify-end origin-bottom transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transformOrigin: '80% bottom',
+              transform: isMobilePop
+                ? 'perspective(950px) translateY(-6px) scale(1.05) rotateY(-2deg)'
+                : 'perspective(950px) translateY(8px) scale(0.95)',
+              filter: isMobilePop
+                ? 'brightness(1.03) contrast(1.05) drop-shadow(0 18px 34px rgba(0,0,0,0.8)) drop-shadow(0 0 22px rgba(232,220,30,0.32))'
+                : 'brightness(0.58) contrast(1.18)',
+            }}
+          >
+            <PortraitSilhouette
+              portraitUrl={identity.portraitUrl}
+              variant="hero-tall"
+              className="!max-w-none h-[96%] w-auto"
+            />
+          </div>
+        </div>
+
+        {/* Bottom atmospheric fade so portrait melts smoothly into mobile headline */}
+        <div
+          className={`absolute inset-x-0 bottom-0 h-10 z-10 pointer-events-none bg-gradient-to-t ${
+            lightsOn
+              ? 'from-[#17171B] via-[#17171B]/75'
+              : 'from-[#0B0B0D] via-[#0B0B0D]/75'
+          } to-transparent`}
+        />
+      </div>
+
+      {/* DESKTOP Layer 1: Moody Low-Key Shadow Layer (>= 768px, synchronized 3D fade as lit subject pops forward) */}
       {!lightsOn && (
-        <div className="absolute inset-0 top-40 sm:top-24 pointer-events-none overflow-hidden">
+        <div className="hidden md:block absolute inset-0 top-24 pointer-events-none overflow-hidden">
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 relative z-20 h-full">
             <div className="pt-8 sm:pt-12 lg:pt-14">
               <div className="font-display text-[22vw] sm:text-[14.5vw] lg:text-[14rem] xl:text-[15.5rem] leading-[0.82] tracking-tight uppercase text-stroke-dim select-none">
@@ -156,7 +248,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
         </div>
       )}
 
-      {/* Layer 2: Torch-Revealed OR Bulb-Flooded Full-Color 3D Layer */}
+      {/* DESKTOP Layer 2: Torch-Revealed OR Bulb-Flooded Full-Color 3D Layer (>= 768px) */}
       <motion.div
         initial={false}
         animate={
@@ -165,7 +257,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
             : { clipPath: 'circle(150% at 50% 50%)' }
         }
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-0 top-40 sm:top-24 pointer-events-none overflow-hidden"
+        className="hidden md:block absolute inset-0 top-24 pointer-events-none overflow-hidden"
         style={
           lightsOn
             ? {}
@@ -303,24 +395,29 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
         </div>
       </motion.div>
 
-      {/* Layer 3: Foreground Hero Typography (cleanly clear on left) */}
-      <div className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-8 mt-auto pt-24 sm:pt-36 lg:pt-36 pb-8 lg:pb-10">
+      {/* Layer 3: Foreground Hero Typography + Mobile Above-The-Fold CTAs */}
+      <div className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-8 -mt-3 md:mt-auto pt-0 md:pt-36 pb-3.5 md:pb-10">
         <div className="max-w-2xl">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2.5 mb-3"
+            className="inline-flex items-center gap-2 mb-1.5 md:mb-3"
           >
             <span
-              className={`w-2.5 h-2.5 rounded-full bg-[#E8DC1E] ${
+              className={`w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-[#E8DC1E] shrink-0 ${
                 lightsOn ? '' : 'animate-pulse'
               }`}
             />
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#E8DC1E]">
-              {lightsOn
-                ? 'STUDIO LIGHTS ON — FULL SUBJECT REVEALED.'
-                : 'MOVE THE TORCH. OR FLIP THE BULB.'}
+            <span className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.16em] md:tracking-[0.22em] text-[#E8DC1E]">
+              {lightsOn ? (
+                'STUDIO LIGHTS ON — FULL SUBJECT REVEALED.'
+              ) : (
+                <>
+                  <span className="md:hidden">TAP SUBJECT OR FLIP THE BULB.</span>
+                  <span className="hidden md:inline">MOVE THE TORCH. OR FLIP THE BULB.</span>
+                </>
+              )}
             </span>
           </motion.div>
 
@@ -328,7 +425,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08 }}
-            className="font-mono text-xs sm:text-sm uppercase tracking-[0.26em] text-[#F2EFE9]/80 mb-1.5"
+            className="font-mono text-[10px] sm:text-sm uppercase tracking-[0.22em] md:tracking-[0.26em] text-[#F2EFE9]/80 mb-1"
           >
             {identity.heroLabel}
           </motion.p>
@@ -337,7 +434,7 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.14 }}
-            className="font-display text-[17vw] sm:text-[8.5rem] lg:text-[9.8rem] leading-[0.84] tracking-tight uppercase text-[#F2EFE9] drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
+            className="font-display text-[15.5vw] md:text-[8.5rem] lg:text-[9.8rem] leading-[0.84] tracking-tight uppercase text-[#F2EFE9] drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
           >
             {identity.firstName}
           </motion.h1>
@@ -346,83 +443,40 @@ export default function HeroTorch({ onOpenPlainMode, lightsOn, onToggleLights })
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.22 }}
-            className="mt-4 text-base sm:text-xl text-[#F2EFE9]/90 font-sans max-w-[330px] sm:max-w-sm lg:max-w-md xl:max-w-lg leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
+            className="mt-2 md:mt-4 text-[13.5px] sm:text-base md:text-xl text-[#F2EFE9]/90 font-sans max-w-sm lg:max-w-md xl:max-w-lg leading-snug md:leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
           >
             {identity.tagline}
           </motion.p>
-
-          {/* Mobile/Small-Tablet Portrait Card Preview (< 768px) with 3D Lighting Popup */}
-          <div
-            className="md:hidden mt-5 relative rounded-lg overflow-hidden border border-white/15 bg-[#121216] pt-4 flex items-end justify-center"
-            style={{ perspective: '900px' }}
-          >
-            <div
-              className="absolute right-5 top-8 w-[60%] h-[48%] bg-[#E8DC1E] transition-all duration-500 ease-out"
-              style={{
-                opacity: lightsOn ? 0.96 : 0.85,
-                transform: lightsOn
-                  ? 'scale(1.04) translate3d(-4px,-4px,0)'
-                  : 'scale(1)',
-              }}
-            />
-            <div
-              className="relative z-10 w-full flex items-end justify-end transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] origin-bottom"
-              style={{
-                transform: lightsOn
-                  ? 'perspective(900px) translateY(-6px) scale(1.05)'
-                  : 'perspective(900px) scale(0.98)',
-                filter: lightsOn
-                  ? 'drop-shadow(0 18px 34px rgba(0,0,0,0.75)) drop-shadow(0 0 22px rgba(232,220,30,0.35))'
-                  : 'drop-shadow(0 10px 20px rgba(0,0,0,0.6))',
-              }}
-            >
-              <PortraitSilhouette
-                portraitUrl={identity.portraitUrl}
-                variant="hero"
-                className="w-[88%] max-w-[320px] h-auto"
-              />
-            </div>
-          </div>
-
-          {/* Mobile compact annotation badges */}
-          <div className="flex sm:hidden flex-wrap items-center gap-2 mt-4">
-            <span className="bg-[#E8DC1E] text-[#0B0B0D] font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1">
-              {identity.annotations.primarySkillLabel}
-            </span>
-            <span className="border border-[#E84A3C] text-[#F2EFE9] font-serif italic text-sm px-3 py-0.5 rounded-full">
-              {identity.annotations.circledStat}
-            </span>
-          </div>
 
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.3 }}
-            className="mt-6 flex flex-wrap items-center gap-3"
+            className="mt-3 md:mt-6 flex flex-wrap items-center gap-2 md:gap-3"
           >
             <a
               href="#subject"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E8DC1E] text-[#0B0B0D] font-mono text-xs font-bold uppercase tracking-[0.14em] hover:bg-[#F2EFE9] transition-colors"
+              className="inline-flex items-center gap-1 md:gap-2 px-3.5 py-2 md:px-5 md:py-2.5 rounded-full bg-[#E8DC1E] text-[#0B0B0D] font-mono text-[10px] md:text-xs font-bold uppercase tracking-[0.08em] md:tracking-[0.14em] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
             >
               <span>Enter Chapter 01</span>
-              <ArrowDown className="w-3.5 h-3.5" />
+              <ArrowDown className="w-3 h-3 md:w-3.5 md:h-3.5" />
             </a>
             <button
               onClick={onOpenPlainMode}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/25 bg-[#0B0B0D]/60 backdrop-blur-sm text-[#F2EFE9] font-mono text-xs uppercase tracking-[0.14em] hover:border-[#E8DC1E] hover:text-[#E8DC1E] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 md:gap-2 px-3.5 py-2 md:px-5 md:py-2.5 rounded-full border border-white/25 bg-[#0B0B0D]/60 backdrop-blur-sm text-[#F2EFE9] font-mono text-[10px] md:text-xs uppercase tracking-[0.08em] md:tracking-[0.14em] hover:border-[#E8DC1E] hover:text-[#E8DC1E] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#E8DC1E]" />
+              <Sparkles className="w-3 h-3 md:w-3.5 md:h-3.5 text-[#E8DC1E]" />
               <span>Recruiter Plain Mode</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3 h-3 md:w-3.5 md:h-3.5" />
             </button>
           </motion.div>
         </div>
       </div>
 
       {/* Bottom Hero Metadata Bar */}
-      <div className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-8 pb-5 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[#F2EFE9]/55">
+      <div className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-8 pb-3 pt-2.5 md:pb-5 md:pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 md:gap-4 font-mono text-[9.5px] md:text-[11px] uppercase tracking-[0.14em] md:tracking-[0.18em] text-[#F2EFE9]/55">
         <span>CH. 00 — {lightsOn ? 'STUDIO LIT' : 'TORCH REVEAL'}</span>
-        <span>@ROMEOAILAB · @PROMPTWITHROMEO</span>
+        <span className="hidden sm:inline">@ROMEOAILAB · @PROMPTWITHROMEO</span>
         <span>SCROLL ↓</span>
       </div>
     </section>
